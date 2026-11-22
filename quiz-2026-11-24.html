@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Am Verhandlungstisch</title>
+<style>
+  :root { --bg:#f4f7f8; --card:#ffffff; --text:#1e1e1e; --muted:#5f6b70; --navy:#12343b; --on-navy:#ffffff;
+          --accent:#b8560f; --ok:#1d7a3e; --ok-bg:#e3f3e8; --bad:#b3261e; --bad-bg:#fbe5e3; --line:#b9c6c9; --soft:#eef3f4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1c1f; --card:#18292d; --text:#eef3f4; --muted:#a9b8bc; --navy:#9fc3cb; --on-navy:#0f1c1f;
+            --accent:#f0954f; --ok:#7fd49b; --ok-bg:#183626; --bad:#f2a49d; --bad-bg:#3a1d1b; --line:#3d575d; --soft:#1f3338; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--text); overflow-wrap:break-word;
+         font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+  .course { color:var(--muted); font-size:14px; margin:0; }
+  h1 { color:var(--navy); font-size:24px; margin:2px 0 12px; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin-bottom:14px; overflow:hidden; }
+  .bar div { height:100%; width:0; background:var(--accent); transition:width .3s; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .label { color:var(--accent); font-size:13px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin:0 0 4px; }
+  .card h2 { font-size:20px; margin:0 0 8px; color:var(--navy); }
+  .card p { margin:0 0 12px; }
+  .card p.rule { color:var(--muted); font-size:15px; margin-bottom:4px; }
+  .card p.step { font-weight:700; margin:16px 0 10px; }
+  button { font:inherit; color:inherit; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  button.opt { display:block; width:100%; min-height:56px; text-align:left; background:transparent; color:var(--text);
+               border:2px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; cursor:pointer; }
+  button.opt:disabled { cursor:default; color:var(--text); -webkit-text-fill-color:currentColor; opacity:1; }
+  button.opt.right { border-color:var(--ok); background:var(--ok-bg); font-weight:600; }
+  button.opt.right::before { content:"✓ "; color:var(--ok); font-weight:700; }
+  button.opt.wrong { border-color:var(--bad); background:var(--bad-bg); }
+  button.opt.wrong::before { content:"✗ "; color:var(--bad); font-weight:700; }
+  button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .card p.fb { margin:4px 0 0; font-size:15px; font-weight:600; }
+  .fb.r { color:var(--ok); } .fb.f { color:var(--bad); }
+  .real { background:var(--soft); border-radius:10px; padding:12px; margin-top:12px; font-size:16px; }
+  .real b { display:block; color:var(--accent); font-size:13px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:2px; }
+  button.next { display:block; width:100%; min-height:56px; background:var(--navy); color:var(--on-navy); border:0; border-radius:12px;
+                padding:14px; font-weight:700; margin-top:14px; cursor:pointer; }
+  #result { background:var(--navy); color:var(--on-navy); border-radius:12px; padding:20px 18px; text-align:center; }
+  #result strong { display:block; font-size:30px; margin-bottom:6px; }
+  #result small { display:block; margin-top:10px; font-size:15px; opacity:.9; }
+  footer { color:var(--muted); font-size:13px; margin-top:22px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="course">GRW · Grundkurs 11 · 24.11.2026</p>
+  <h1>Am Verhandlungstisch</h1>
+  <div class="bar"><div id="progress"></div></div>
+  <div id="stage" aria-live="polite"></div>
+  <noscript><p>Dieses Spiel braucht JavaScript. Bitte im Browser einschalten.</p></noscript>
+  <footer>Keine Daten werden gespeichert. Quellen: OSW (03.06.2025), Pariser Erklärung (06.01.2026), ZDFheute und Euronews (11.11.2026), Al Jazeera (17.11.2026), bpb Politiklexikon. Zitate aus dem Englischen: eigene Übersetzung.</footer>
+</main>
+<script>
+const INTRO = "Vier echte Verhandlungen, jedes Mal sitzt du auf einer anderen Seite. Entscheide zuerst, wähle dann die beste Begründung. Danach erfährst du, was wirklich geschah. Zum Schluss: drei Fragen zu heute.";
+const CASES = [{"name": "Ihr seid die Ukraine", "date": "2. Juni 2025, Istanbul", "text": "Russland legt ein Memorandum vor. Die Ukraine soll die Krim und vier weitere Gebiete als russisch anerkennen, ihre Armee vollständig aus diesen Gebieten abziehen, neutral bleiben und ihre Streitkräfte begrenzen. Dann sei der Krieg vorbei. Ihr verhandelt für die Ukraine – was tut ihr?", "decisions": ["Ablehnen und weiter verhandeln.", "Annehmen, damit die Kämpfe sofort enden.", "Die Entscheidung den USA überlassen."], "reasons": ["Abzug, Neutralität und eine begrenzte Armee würden die Ukraine wehrlos machen und ihre Souveränität aufheben. Nichts schützt sie vor einem neuen Angriff.", "Die Ukraine will vor einem Abkommen erst noch weitere Gebiete erobern.", "Die Forderungen betreffen nur die Krim, über die längst entschieden ist."], "real": "Die Ukraine lehnte ab. Die Gespräche in Istanbul brachten nur einen Gefangenenaustausch, unter anderem 1.000 gegen 1.000. Quelle: OSW, 03.06.2025."}, {"name": "Ihr seid Europa", "date": "6. Januar 2026, Paris", "text": "Ihr seid die europäischen Staaten der „Koalition der Willigen“. Am Verhandlungstisch sitzt ihr nicht. Die Ukraine sagt: Ohne Schutz vor einem neuen Angriff stimmen wir keinem Waffenstillstand zu. Was bietet ihr an?", "decisions": ["Bindende Sicherheitsgarantien, die mit einem Waffenstillstand gelten.", "Sofort eigene Soldaten an die Front schicken.", "Mehr Geld, aber keine Zusagen für die Zeit danach."], "reasons": ["Die Ukraine fürchtet, dass Russland eine Pause nutzt und erneut angreift. Verlässliche Garantien machen einen Waffenstillstand für sie erst annehmbar.", "Europa will den Krieg militärisch selbst entscheiden.", "Geld ersetzt jede Sicherheitszusage."], "real": "In der Pariser Erklärung sagten die Staaten der Koalition politisch und rechtlich bindende Sicherheitsgarantien zu, die mit einem Waffenstillstand in Kraft treten, dazu eine multinationale Truppe für die Ukraine. Quelle: Pariser Erklärung, 06.01.2026."}, {"name": "Ihr seid die USA", "date": "10. und 11. November 2026, Abu Dhabi", "text": "Zum ersten Mal seit Februar sitzen die USA, die Ukraine und Russland wieder zu dritt am Tisch. Ihr seid die US-Vermittler und wollt den Krieg rasch beenden. Was könnt ihr realistisch erreichen?", "decisions": ["Einen großen Gefangenenaustausch.", "Einen sofortigen Waffenstillstand.", "Einen fertigen Friedensvertrag."], "reasons": ["Ein Austausch berührt die Kerninteressen keiner Seite. Bei Gebieten und Sicherheit liegen die Positionen dagegen weit auseinander.", "Beide Seiten wollten längst einen Waffenstillstand, es fehlte nur ein Treffen.", "Die USA können einen Vertrag auch ohne Zustimmung der Kriegsparteien beschließen."], "real": "Es gab keinen Durchbruch. Vereinbart wurde ein großer Gefangenenaustausch, mindestens 1.000 gegen 1.000. Quellen: ZDFheute und Euronews, 11.11.2026."}, {"name": "Ihr seid Russland", "date": "17. November 2026, Moskau", "text": "Europa und die Ukraine fordern: zuerst eine Waffenruhe an der jetzigen Front, dann Verhandlungen über alles Weitere. Ihr seid die russische Führung – was antwortet ihr?", "decisions": ["Ablehnen: kein Waffenstillstand, nur ein endgültiges Abkommen.", "Zustimmen: Eine Pause nützt beiden Seiten.", "Zustimmen, aber nur für einen Monat."], "reasons": ["Eine Waffenruhe gäbe der Ukraine Zeit, sich zu erholen. Russland setzt darauf, mehr zu erreichen, solange gekämpft wird.", "Russland fürchtet, dass seine Soldaten während einer Pause nach Hause gehen.", "Russland hat kein Interesse mehr an den besetzten Gebieten."], "real": "Kremlsprecher Peskow sagte, Moskau wolle einen dauerhaften Frieden „für Jahre, sogar Jahrhunderte“, keine vorübergehende Waffenruhe, in der sich die Ukraine erholen könne. Quelle: Al Jazeera, 17.11.2026 (eigene Übersetzung)."}];
+const REVIEW = [{"question": "Was unterscheidet die Position eines Akteurs von seinem Interesse?", "options": ["Die Position ist, was er fordert. Das Interesse ist, warum er es fordert.", "Die Position wird öffentlich gesagt, das Interesse ist immer geheim.", "Beides bedeutet dasselbe."], "explanation": "Kompromisse scheitern oft nicht an Positionen, sondern an unvereinbaren Interessen."}, {"question": "Worum geht es im Ukrainekrieg im Kern?", "options": ["Um die Souveränität und freie Bündniswahl der Ukraine gegen Russlands Anspruch auf eine Einflusszone.", "Allein um die Gebiete im Donbas.", "Um Gaspreise und Handelswege."], "explanation": "Gebiete sind nur die Oberfläche. Dahinter steht auch Russlands Anspruch, als Großmacht anerkannt zu werden."}, {"question": "Ein Waffenstillstand ohne weitere Abkommen wäre …", "options": ["ein negativer Frieden: keine direkte Gewalt mehr.", "ein positiver Frieden: auch keine strukturelle Gewalt mehr.", "ein dauerhafter Friedensvertrag."], "explanation": "Positiver Frieden heißt zusätzlich: keine strukturelle, indirekte Gewalt (bpb, Politiklexikon)."}];
+const STEPS = CASES.length + REVIEW.length;
+const TOTAL = CASES.length * 2 + REVIEW.length;
+const TAP_GUARD_MS = 400;
+const stage = document.getElementById('stage');
+const progress = document.getElementById('progress');
+let points = 0, index = -1, readyAt = 0;
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+// Kurz nach einem Seitenwechsel zählen Tipper nicht – sonst trifft ein Doppeltipp auf „Weiter“ versehentlich eine Antwort
+function tap(button, handler) {
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    if (Date.now() < readyAt) return;
+    handler();
+  });
+}
+
+// Reihenfolge der Antworten mischen, die richtige bleibt über ihren Index erkennbar
+function shuffled(n) {
+  const order = [];
+  for (let i = 0; i < n; i++) order.push(i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  return order;
+}
+
+function clearStage() {
+  while (stage.children.length) stage.removeChild(stage.children[0]);
+}
+
+function nextButton(card) {
+  const b = el('button', 'next', index === STEPS - 1 ? 'Zum Ergebnis' : 'Weiter');
+  tap(b, () => { index++; show(); });
+  card.appendChild(b);
+}
+
+// texts[0] ist die richtige Antwort; done(true/false) wird nach dem Antippen aufgerufen
+function options(card, texts, done) {
+  const order = shuffled(texts.length);
+  const buttons = order.map(i => {
+    const b = el('button', 'opt', texts[i]);
+    tap(b, () => {
+      buttons.forEach(x => { x.disabled = true; });
+      buttons[order.indexOf(0)].classList.add('right');
+      if (i !== 0) b.classList.add('wrong');
+      done(i === 0);
+    });
+    card.appendChild(b);
+    return b;
+  });
+}
+
+function realBox(card, title, text) {
+  const real = el('div', 'real');
+  if (title) real.appendChild(el('b', '', title));
+  real.appendChild(document.createTextNode(text));
+  card.appendChild(real);
+}
+
+function showStart() {
+  const card = el('section', 'card');
+  card.appendChild(el('p', 'label', 'So geht es'));
+  card.appendChild(el('p', '', INTRO));
+  card.appendChild(el('p', 'rule', 'Pro Fall 2 Punkte, pro Frage 1 Punkt. Maximal ' + TOTAL + ' Punkte.'));
+  const b = el('button', 'next', 'Start');
+  tap(b, () => { index = 0; show(); });
+  card.appendChild(b);
+  stage.appendChild(card);
+}
+
+function showCase(c, number) {
+  const card = el('section', 'card');
+  card.appendChild(el('p', 'label', 'Fall ' + number + ' von ' + CASES.length + ' · ' + c.date));
+  card.appendChild(el('h2', '', c.name));
+  card.appendChild(el('p', '', c.text));
+  card.appendChild(el('p', 'step', '1. Entscheide:'));
+  options(card, c.decisions, ok => {
+    if (ok) points++;
+    card.appendChild(el('p', ok ? 'fb r' : 'fb f', ok ? 'Richtig.'
+      : 'Nicht ganz. Richtig ist: „' + c.decisions[0] + '“ Warum? Das zeigt Schritt 2.'));
+    card.appendChild(el('p', 'step', '2. Wähle die beste Begründung:'));
+    options(card, c.reasons, right => {
+      if (right) points++;
+      card.appendChild(el('p', right ? 'fb r' : 'fb f', right ? 'Genau.'
+        : 'Nicht ganz. Richtig ist die grüne Begründung mit dem Haken. Lies unten, was wirklich geschah.'));
+      realBox(card, 'Was wirklich geschah', c.real);
+      nextButton(card);
+    });
+  });
+  stage.appendChild(card);
+}
+
+function showReview(q, number) {
+  const card = el('section', 'card');
+  card.appendChild(el('p', 'label', 'Wiederholung ' + number + ' von ' + REVIEW.length + ' · heute'));
+  card.appendChild(el('h2', '', q.question));
+  options(card, q.options, right => {
+    if (right) points++;
+    card.appendChild(el('p', right ? 'fb r' : 'fb f', right ? 'Richtig.'
+      : 'Leider falsch. Richtig ist die grüne Antwort mit dem Haken.'));
+    realBox(card, '', q.explanation);
+    nextButton(card);
+  });
+  stage.appendChild(card);
+}
+
+function showResult() {
+  const r = el('div', '');
+  r.id = 'result';
+  r.appendChild(el('strong', '', points + ' von ' + TOTAL + ' Punkten'));
+  r.appendChild(el('span', '', points >= 9 ? 'Stark! Du kannst Positionen und Interessen sicher unterscheiden.'
+    : points >= 6 ? 'Gut gemacht! Vieles sitzt schon. Schau dir die Fälle noch einmal an, bei denen du unsicher warst.'
+    : 'Ein Anfang ist gemacht. Spiel noch eine Runde – beim zweiten Mal klappt es besser.'));
+  r.appendChild(el('small', '', 'Welcher Fall hat dich überrascht? Merk ihn dir – er hilft dir beim Test am 01.12.'));
+  stage.appendChild(r);
+  const again = el('button', 'next', 'Noch einmal');
+  tap(again, () => { points = 0; index = 0; show(); });
+  stage.appendChild(again);
+}
+
+function show() {
+  clearStage();
+  readyAt = Date.now() + TAP_GUARD_MS;
+  progress.style.width = Math.round(Math.max(index, 0) / STEPS * 100) + '%';
+  if (index < 0) showStart();
+  else if (index < CASES.length) showCase(CASES[index], index + 1);
+  else if (index < STEPS) showReview(REVIEW[index - CASES.length], index - CASES.length + 1);
+  else showResult();
+  if (index >= 0) window.scrollTo(0, 0);
+}
+
+show();
+</script>
+</body>
+</html>
