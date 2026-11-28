@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer regiert die Welt? – Abschlussquiz</title>
+<style>
+  :root { --bg:#f4f7f8; --card:#ffffff; --text:#1e1e1e; --muted:#5f6b70; --navy:#12343b;
+          --accent:#e2711d; --ok:#1d7a3e; --ok-bg:#e3f3e8; --bad:#b3261e; --bad-bg:#fbe5e3; --line:#d5dee0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1c1f; --card:#18292d; --text:#eef3f4; --muted:#a9b8bc; --navy:#9fc3cb;
+            --accent:#f0954f; --ok:#7fd49b; --ok-bg:#183626; --bad:#f2a49d; --bad-bg:#3a1d1b; --line:#2c4247; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  .course { color:var(--muted); font-size:14px; margin:0; }
+  h1 { color:var(--navy); font-size:24px; margin:4px 0 6px; }
+  .hint { color:var(--muted); font-size:15px; margin:0 0 18px; }
+  .q { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .q h2 { font-size:17px; margin:0 0 12px; }
+  .q h2 span { color:var(--accent); margin-right:6px; }
+  button.opt { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:transparent;
+               border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin-bottom:8px; cursor:pointer; }
+  button.opt:disabled { cursor:default; }
+  button.opt.right { border-color:var(--ok); background:var(--ok-bg); font-weight:600; }
+  button.opt.wrong { border-color:var(--bad); background:var(--bad-bg); }
+  .explain { margin:6px 0 0; font-size:15px; }
+  .explain b.r { color:var(--ok); } .explain b.f { color:var(--bad); }
+  #result { background:var(--navy); color:#fff; border-radius:12px; padding:18px; text-align:center; display:none; }
+  @media (prefers-color-scheme: dark) { #result { color:#0f1c1f; } }
+  #result strong { display:block; font-size:30px; }
+  footer { color:var(--muted); font-size:13px; margin-top:22px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="course">GRW · Grundkurs 11 · 01.12.2026</p>
+  <h1>Wer regiert die Welt? – Abschlussquiz</h1>
+  <p class="hint">Tippe jeweils eine Antwort an. Du siehst sofort, ob sie stimmt. Merk dir die Fragen, bei denen du unsicher warst.</p>
+  <div id="quiz"></div>
+  <div id="result"><strong id="score"></strong><span id="verdict"></span></div>
+  <footer>Dieses Quiz speichert und sendet keine Daten. Inhalte nach: Hans-Böckler-Stiftung (2021): Themenheft Globalisierung, S. 49 und 51 · Vertrag über die Arbeitsweise der EU, Art. 3 · UN-Resolution ES-11/1 (2022).</footer>
+</main>
+<script>
+const QUESTIONS = [{"question": "Welche dieser Organisationen ist eine NGO (Nichtregierungsorganisation)?", "options": ["die Welthandelsorganisation (WTO)", "Amnesty International", "die Europäische Union", "die NATO"], "answer": 1, "explanation": "Amnesty International kommt aus der Zivilgesellschaft, ist nicht staatlich und verfolgt kein Gewinninteresse. WTO, EU und NATO sind Zusammenschlüsse von Staaten."}, {"question": "Am 02.04.2025 verhängten die USA einen Basiszoll von 10 % auf Einfuhren aus allen Ländern. Auf welcher Ebene handelten sie?", "options": ["unilateral", "bilateral", "multilateral", "supranational"], "answer": 0, "explanation": "Die USA handelten allein, ohne Absprache mit anderen Staaten – das ist unilateral."}, {"question": "Im Mai 2025 einigten sich die USA und China darauf, ihre Zölle wieder zu senken. Welche Handlungsebene ist das?", "options": ["unilateral", "bilateral", "multilateral", "global"], "answer": 1, "explanation": "Zwei Staaten einigen sich miteinander: bilateral (Fall B auf Folie 7)."}, {"question": "Warum kann Deutschland kein eigenes Handelsabkommen mit Japan schließen?", "options": ["Weil die WTO Handelsabkommen zwischen einzelnen Staaten verbietet", "Weil Japan keine Abkommen mit europäischen Staaten schließt", "Weil die Handelspolitik an die EU übertragen ist – sie handelt hier supranational", "Weil der Bundestag Handelsabkommen nur mit Nachbarstaaten erlaubt"], "answer": 2, "explanation": "Die gemeinsame Handelspolitik ist eine ausschließliche Zuständigkeit der EU (Art. 3 AEUV). Die Mitgliedstaaten haben sie abgegeben – deshalb verhandelt die EU für alle 27."}, {"question": "Was kennzeichnet eine internationale (zwischenstaatliche) Organisation wie die WTO?", "options": ["Sie kann ihren Mitgliedern Gesetze vorschreiben", "Die Mitgliedstaaten bleiben souverän, Beschlüsse fallen im Konsens", "Sie wird von einer gewählten Weltregierung geführt", "Nur Unternehmen können Mitglied werden"], "answer": 1, "explanation": "In der WTO bleiben die Staaten souverän. Beschlüsse fallen im Konsens, gegen den Willen eines Mitglieds geht nichts."}, {"question": "Die UN-Generalversammlung forderte 2022 Russland auf, seine Truppen aus der Ukraine abzuziehen. Warum hat das den Krieg nicht beendet?", "options": ["Weil die Resolution knapp abgelehnt wurde", "Weil Resolutionen der Generalversammlung rechtlich nicht bindend sind", "Weil Russland kein UN-Mitglied ist", "Weil nur die NATO über Kriege entscheiden darf"], "answer": 1, "explanation": "Die Generalversammlung kann nur empfehlen und fordern. Ihre Resolutionen sind rechtlich nicht bindend – durchsetzen kann sie sie nicht."}, {"question": "Was meint Global Governance laut dem BDI-Text im Themenheft (S. 51)?", "options": ["Eine Weltregierung, die alle Staaten wählen", "Den internationalen Rahmen aus Institutionen, Gesetzen, Prinzipien und Regeln, der die internationale Ordnung gewährleistet", "Die Herrschaft der stärksten Großmacht über alle anderen", "Die Abschaffung aller Nationalstaaten"], "answer": 1, "explanation": "Global Governance heißt: Regeln und Institutionen ordnen die Welt – ohne Weltregierung (BDI 2020, Themenheft S. 51)."}, {"question": "Die EU-Staaten beschließen Sanktionen gegen Russland im Rat einstimmig. Was folgt daraus?", "options": ["Die EU entscheidet hier supranational", "Jeder Mitgliedstaat kann die Sanktionen blockieren – hier entscheidet die EU zwischenstaatlich", "Das Europäische Parlament allein beschließt die Sanktionen", "Die Sanktionen gelten automatisch auch für die USA"], "answer": 1, "explanation": "Einstimmigkeit heißt: Jeder Staat hat ein Veto. In der Außen- und Sicherheitspolitik entscheidet die EU zwischenstaatlich, nicht supranational."}];
+const quiz = document.getElementById('quiz');
+let answered = 0, correct = 0;
+
+QUESTIONS.forEach((q, qi) => {
+  const box = document.createElement('section');
+  box.className = 'q';
+  const h = document.createElement('h2');
+  h.innerHTML = '<span>' + (qi + 1) + '/' + QUESTIONS.length + '</span>';
+  h.appendChild(document.createTextNode(q.question));
+  box.appendChild(h);
+  const buttons = q.options.map((text, oi) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = text;
+    b.addEventListener('click', () => choose(oi));
+    box.appendChild(b);
+    return b;
+  });
+  const explain = document.createElement('p');
+  explain.className = 'explain';
+  box.appendChild(explain);
+  quiz.appendChild(box);
+
+  function choose(oi) {
+    buttons.forEach(b => b.disabled = true);
+    buttons[q.answer].classList.add('right');
+    const isRight = oi === q.answer;
+    if (!isRight) buttons[oi].classList.add('wrong');
+    explain.innerHTML = isRight ? '<b class="r">Richtig.</b> ' : '<b class="f">Leider falsch.</b> ';
+    explain.appendChild(document.createTextNode(q.explanation));
+    answered++;
+    if (isRight) correct++;
+    if (answered === QUESTIONS.length) showResult();
+  }
+});
+
+function showResult() {
+  document.getElementById('score').textContent = correct + ' von ' + QUESTIONS.length + ' richtig';
+  document.getElementById('verdict').textContent = correct >= 7 ? 'Stark – du hast die Stunde sicher im Griff.'
+    : correct >= 5 ? 'Gut – schau dir die falschen Fragen noch einmal an.'
+    : 'Geh die Fragen mit deinem Heft noch einmal durch.';
+  const r = document.getElementById('result');
+  r.style.display = 'block';
+  r.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
